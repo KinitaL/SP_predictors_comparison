@@ -4,6 +4,7 @@ from scripts import (
     data_analysis,
     pswm_training_set_preparation,
     pswm,
+    feature_selection,
     svm,
     results_analysis,
 )
@@ -14,5 +15,6 @@ if __name__ == '__main__':
     data_analysis.main()
     pswm_training_set_preparation.main()
     pswm.main()
+    feature_selection.main()
     svm.main()
     results_analysis.main()
