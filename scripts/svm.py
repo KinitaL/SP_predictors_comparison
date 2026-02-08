@@ -119,9 +119,18 @@ def main():
     test_mcc = matthews_corrcoef(Y_test, predmcc_test)
 
     plot_confusion_matrix(Y_test, predmcc_test, "Selected features")
-    metrics_mcc_values = [test_mcc, precision_score(Y_test, predmcc_test), recall_score(Y_test, predmcc_test),
-                          accuracy_score(Y_test, predmcc_test), f1_score(Y_test, predmcc_test)]
-    pickle.dump(metrics_mcc_values, gzip.open(f"{config.config['svm_dir']}/selected_metrics_mcc.pkl.gz", "w"))
+    metrics_mcc_values = {
+        'MCC': test_mcc,
+        'Precision': precision_score(Y_test, predmcc_test),
+        'Recall':recall_score(Y_test, predmcc_test),
+        'Accuracy': accuracy_score(Y_test, predmcc_test),
+        'F1 score':   f1_score(Y_test, predmcc_test)
+    }
+    pd.DataFrame(metrics_mcc_values.items(), columns=["Metric", "Value"]).to_csv(
+        f"{config.config['svm_dir']}/test_df_metrics.tsv",
+        sep='\t',
+        quoting=csv.QUOTE_NONE,
+    )
 
     # Comparison with all features case
     baseline_model = svm_pipeline(mcc_selp["C"], mcc_selp["gamma"])

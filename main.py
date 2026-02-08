@@ -6,6 +6,7 @@ from scripts import (
     pswm,
     feature_selection,
     svm,
+    nn,
     results_analysis,
 )
 
@@ -17,4 +18,5 @@ if __name__ == '__main__':
     pswm.main()
     feature_selection.main()
     svm.main()
+    nn.main()
     results_analysis.main()

@@ -1,0 +1,1 @@
+{"hidden_size": 64, "num_of_hidden_layers": 3, "activation_f_name": "sigmoid", "num_of_epochs": 500, "play_with_size": false, "pos_weight_val": 1.0}

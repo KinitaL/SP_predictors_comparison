@@ -1,12 +1,10 @@
 import csv
-import subprocess
 import numpy as np
 import pandas as pd
 from sklearn.metrics import precision_recall_curve, PrecisionRecallDisplay
 import seaborn as sns
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import matplotlib.cm as cm
 import math
 from config import config
 

@@ -319,7 +319,6 @@ def main():
         f"{config.config["data_analysis_dir"]}/cleavage_len_hist_by_dataset_pos.pdf"
     )
 
-    # TODO Comparative amino-acid composition of SPs against some background distribution
 
 if __name__ == "__main__":
     main()

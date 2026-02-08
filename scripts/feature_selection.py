@@ -1,19 +1,13 @@
-import csv
 import os
 
 import pandas as pd
 import numpy as np
-import pickle, gzip
-from sklearn import svm
 from sklearn.svm import SVC
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import precision_recall_curve, confusion_matrix, PrecisionRecallDisplay, accuracy_score, matthews_corrcoef, precision_score, recall_score, f1_score
+from sklearn.metrics import matthews_corrcoef
 import matplotlib.pyplot as plt
-import matplotlib as mpl
-import matplotlib.cm as cm
-import math
 from config import config
 
 def sequence_composition(sequence:str) -> np.ndarray[np.float64]:
@@ -320,8 +314,6 @@ def main():
         # Selecting sequence fragments for training, validation and testing data folds
         validation_sequences = validation_df['Frag_90']
         Y_val = validation_df['Class']
-
-        testing_sequences = test_df['Frag_90']
 
         training_sequences = training_df['Frag_90']
         Y_train = training_df['Class']
