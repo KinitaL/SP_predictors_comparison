@@ -101,7 +101,7 @@ def plot_method_comparison(df):
                     f'{height:.3f}', ha='center', va='bottom', fontsize=11, fontweight='bold')
 
     plt.tight_layout()
-    output_path = f"{config.config['results_analysis_dir']}/methods_comparison.pdf"
+    output_path = f"{config.config['results_analysis_dir']}/methods_comparison.png"
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
 

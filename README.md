@@ -1,7 +1,7 @@
 # SP_predictors_evaluation
 
 ## Intro
-This repository aims to compare two methods of SP prediction
+This repository aims to compare three methods of SP prediction
 
 ## Steps
 ### Data Collection
@@ -245,16 +245,49 @@ The SVM pipeline is implemented in `scripts/svm.py` and uses `train.tsv` and `te
 
 This step yields the SVM‑based predictor that is compared to the von‑Heijne PSWM method.
 
+### Feed Forward Neural Network (FFNN)
+
+**Objective**: train a deep learning classifier (Feed Forward Neural Network) on the engineered features to capture complex non-linear relationships and improve prediction performance compared to statistical and shallow learning approaches.
+
+The FFNN pipeline is implemented in `scripts/nn.py` and uses the numpy arrays (`x_train.npy`, etc.) prepared in the Data Preparation step.
+    
+- **Data Loading and Preprocessing**:
+    - The script loads training and testing data from .npy files.
+    - Feature Scaling: A StandardScaler is fitted on the training data and applied to both training and test sets to normalize feature distributions, which is critical for neural network convergence.
+    - Class Imbalance Handling: A positive class weight is calculated (heuristic based on the square root of the negative-to-positive ratio) or tuned as a hyperparameter to penalize false negatives more heavily.
+- **Model Architecture (`SPPredFFNN`)**:
+    - A configurable Multi-Layer Perceptron (MLP) implemented in PyTorch:
+      - Input Layer: Matches the feature dimension (26 features). 
+      - Hidden Layers: The number of layers and hidden units are hyperparameters. 
+      - Activation Functions: Tunable choice (e.g., ReLU, Sigmoid). 
+      - Regularization: Dropout layers (probability 0.3) are inserted after activations to prevent overfitting. 
+      - Output: A single linear unit returning logits.
+    - The model uses `BCEWithLogitsLoss` for numerical stability during training and applies a Sigmoid activation followed by rounding during inference.
+- **Hyperparameter Optimization (Grid Search)**:
+    - A custom grid search is performed using Stratified 5-Fold Cross-Validation:
+      - The training set is split into 5 folds, preserving the class ratio. 
+      - The search iterates over combinations of `hidden_sizes`, `num_of_hidden_layers`, `activation_f_name`, `num_of_epochs`, and `pos_weights`. 
+      - Optimization: Uses the Adam optimizer. 
+      - The configuration yielding the highest average MCC across folds is selected as the best.
+
+- **Final Model Training and Evaluation**:
+    - The model is re-trained on the full training dataset using the best hyperparameters found.
+    - The trained model is saved as model.pth and exported to ONNX format (model.onnx). 
+    - Predictions on the independent test set are saved as:
+      - `test_df_w_prediction.tsv` (appending the Prediction column).
+    
+This step yields the final Deep Learning predictor.
 ### Results Analysis
-**Objective:** perform a comparative, mechanistic analysis of the PSWM and SVM predictions, with a focus on transmembrane (TM) proteins and SP sequence motifs.
+**Objective:** perform a comparative, mechanistic analysis of the PSWM, SVM and FFNN predictions, with a focus on transmembrane (TM) proteins and SP sequence motifs.
 
 This step is implemented in `scripts/results_analysis.py` and uses:
 - `svm/test_df_w_prediction.tsv` — SVM predictions on the test set,
+- `nn/test_df_w_prediction.tsv` — FFNN predictions on the test set,
 - `pswm/test_df_w_prediction.tsv` — PSWM predictions on the same test set,
 - `pswm/train.tsv` — PSWM training table (for background logos),
 - `negative.tsv` from `data/data_collection/` — negatives annotated with a TM flag.
 
-The script focuses on two main analyses:
+The script focuses on three main points:
 
 - **Fraction of TM proteins among false positives:**
   - `extract_fp_df` and `assign_tm` identify **false positives (FP)** (Prediction = 1, Class = 0) for both methods.
@@ -270,6 +303,13 @@ The script focuses on two main analyses:
   - Comparing these logos helps reveal **motif differences** between “easy” and “hard” signal peptides for the von‑Heijne method.
 
 Together, these analyses provide an overview of possible error reasons.
+
+- **Predictors metrics comparison**
+
+  - As we can see, the probabilistic approach offers much lower accuracy than the ML approaches.
+  - Also, the FFNN we trained outperforms the SVM.
+
+![Metrics comparison](data/results_analysis/methods_comparison.png "Title")
 
 ## Installation
 ### Conda
@@ -312,6 +352,10 @@ python3 -m scripts.data_analysis
 ```shell
 python3 -m scripts.pswm_training_set_preparation
 ```
+### Feature Selection
+```shell
+python3 -m scripts.feature_selection
+```
 ### von-Heijne method 
 ```shell
 python3 -m scripts.pswm
@@ -319,6 +363,10 @@ python3 -m scripts.pswm
 ### SVM (Support Vector Machine)
 ```shell
 python3 -m scripts.svm
+```
+### FFNN (Feed-Forward Neural Network)
+```shell
+python3 -m scripts.nn
 ```
 ### Analysis of the results
 ```shell
