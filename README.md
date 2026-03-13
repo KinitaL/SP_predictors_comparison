@@ -372,6 +372,3 @@ python3 -m scripts.nn
 ```shell
 python3 -m scripts.results_analysis
 ```
-
-## Authors
-This project was implemented thanks to an equal contribution of Nikita Leino and Vanessa El Debs
